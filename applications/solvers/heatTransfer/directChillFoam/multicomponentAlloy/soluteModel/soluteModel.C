@@ -178,6 +178,8 @@ bool Foam::soluteModel::read(const dictionary& soluteDict)
     soluteDict_.lookup("D_l") >> D_l_.value();
     soluteDict_.lookup("kp") >> kp_.value();
     soluteDict_.lookup("Ceut") >> Ceut_.value();
+    soluteDict_.lookup("C0") >> C0_.value();
+    soluteDict_.lookup("beta") >> beta_.value();
 
     return true;
 }

@@ -213,7 +213,7 @@ Example usage:
 .. code-block:: C 
 
   g_env [ 0  0  0 0 0 0 0 ] 0.7;     // Coherency fraction
-  rho1  [ 1 -3  0 0 0 0 0 ] 1750;    // Solid density
+  rho1  [ 1 -3  0 0 0 0 0 ] 2573;    // Solid (grain) density, matches rhoRef in constant/fvModels
   rho2  [ 1 -3  0 0 0 0 0 ] 2490;    // Liquid density
   mu1   [ 1 -1 -1 0 0 0 0 ] 1.28e-3; // Not required, but implementation requires a non-zero value
   mu2   [ 1 -1 -1 0 0 0 0 ] 1.28e-3; // Dynamic viscosity (of liquid)
@@ -240,7 +240,7 @@ Example usage:
           D_l   5.66e-09; // Liquid mass diffusion coefficient
           kp    0.171;    // Partition coefficient
           C0    0.06;     // Initial solute concentration
-          Ceut  0.32;     // Eutectic concentration
+          Ceut  0.332;    // Eutectic concentration (Al-Cu eutectic, 33.2 wt% Cu as mass fraction)
           beta  -7.3e-3;  // Solute expansion coefficient
       }
   );

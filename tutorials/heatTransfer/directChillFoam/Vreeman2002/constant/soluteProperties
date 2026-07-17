@@ -21,7 +21,7 @@ solutes
         D_l   5.66e-09;
         kp    0.171;
         C0    0.06;
-        Ceut  0.32;
+        Ceut  0.332; // Al-Cu eutectic, 33.2 wt% Cu (mass fraction)
         beta  -7.3e-3;
     }
 );
