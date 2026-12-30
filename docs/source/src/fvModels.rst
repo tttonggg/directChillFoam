@@ -20,6 +20,27 @@ In the directChillFoam/src/fvModels directory, run:
   
   $ wmake libso
 
+Optional segregation models
+===========================
+
+These switches are off by default.
+
+.. table:: Optional switches for thermosolutal convection and macrosegregation.
+  :widths: auto
+
+  +------------------+-----------------------------------+--------------------------------------------------------------+
+  | Switch           | Dictionary                        | Effect when enabled                                          |
+  +==================+===================================+==============================================================+
+  | liquidBuoyancy   | mushyZoneSourceCoeffs             | Solutal buoyancy uses the liquid concentration instead of    |
+  |                  |                                   | the mixture concentration                                    |
+  +------------------+-----------------------------------+--------------------------------------------------------------+
+  | relativeEnthalpy | mushyZoneSourceCoeffs             | Latent heat is also transported by the relative motion of    |
+  |                  |                                   | the liquid and the solid                                     |
+  +------------------+-----------------------------------+--------------------------------------------------------------+
+  | rigidMush        | constant/transportProperties      | The solid moves at the casting velocity below the coherency  |
+  |                  |                                   | liquid fraction g_env, instead of at the mixture velocity    |
+  +------------------+-----------------------------------+--------------------------------------------------------------+
+
 C++ Classes
 ===========
 

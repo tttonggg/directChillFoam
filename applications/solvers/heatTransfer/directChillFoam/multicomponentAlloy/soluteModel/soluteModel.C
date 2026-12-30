@@ -118,6 +118,16 @@ Foam::soluteModel::soluteModel
         dimless,
         soluteDict_
     ),
+    m_
+    (
+        dimensionedScalar::lookupOrDefault
+        (
+            "m",
+            soluteDict_,
+            dimTemperature,
+            0
+        )
+    ),
     alpha_(mesh.lookupObject<volScalarField>("alpha"))
 {
 
@@ -139,6 +149,27 @@ Foam::autoPtr<Foam::soluteModel> Foam::soluteModel::clone() const
 }
 
 
+Foam::scalar Foam::soluteModel::Cl(const scalar C, const scalar alpha) const
+{
+    const scalar Cl = C/(1.0 + (1.0 - alpha)*(kp_.value() - 1.0));
+
+    return m_.value() != 0 ? Foam::min(Cl, Ceut_.value()) : Cl;
+}
+
+
+Foam::scalar Foam::soluteModel::dTStar
+(
+    const scalar C,
+    const scalar alpha
+) const
+{
+    return
+        m_.value() != 0
+      ? m_.value()*(Cl(C, alpha) - Cl(C0_.value(), alpha))
+      : 0;
+}
+
+
 void Foam::soluteModel::correct(const dictionary& soluteDict)
 {
     soluteDict_ = soluteDict;
@@ -155,11 +186,12 @@ void Foam::soluteModel::correct(const dictionary& soluteDict)
         C_l_ = C_/(1.0 + (1.0 - alpha_)*(this->kp() - 1.0));
     }
 
-    // forAll(C_l_, i)
-    // {
-    //     C_l_[i] = Foam::min(C_l_[i], this->Ceut().value());
-    // }
-    
+    if (m_.value() != 0)
+    {
+        // At the eutectic, the liquid cannot be enriched any further
+        C_l_ = Foam::min(C_l_, Ceut_);
+    }
+
     C_Rel_ = C_l_ - C_;
     C_s_ = this->kp()*C_l_;
 }
@@ -180,6 +212,7 @@ bool Foam::soluteModel::read(const dictionary& soluteDict)
     soluteDict_.lookup("Ceut") >> Ceut_.value();
     soluteDict_.lookup("C0") >> C0_.value();
     soluteDict_.lookup("beta") >> beta_.value();
+    m_.value() = soluteDict_.lookupOrDefault<scalar>("m", 0);
 
     return true;
 }

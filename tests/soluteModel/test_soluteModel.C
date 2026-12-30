@@ -69,6 +69,43 @@ BOOST_FIXTURE_TEST_SUITE(ChecksoluteModel, F);
         }
     }
 
+    BOOST_AUTO_TEST_CASE(CheckLeverRuleAndMeltingCurveShift)
+    {
+        #include "setRootCaseLists.H"
+        #include "createTime.H"
+        #include "createDynamicFvMesh.H"
+        #include "createFields.H"
+
+        forAllIter(PtrDictionary<soluteModel>, alloy.solutes(), iter)
+        {
+            const soluteModel& solute = iter();
+            const scalar kp = solute.kp().value();
+            const scalar C0 = solute.C0().value();
+            const scalar m = solute.m().value();
+
+            BOOST_TEST_MESSAGE("-- Checking the lever-rule solute balance");
+            for (scalar alpha = 0.1; alpha <= 1.0; alpha += 0.1)
+            {
+                const scalar Cl = solute.Cl(C0, alpha);
+                BOOST_CHECK_CLOSE(alpha*Cl + (1 - alpha)*kp*Cl, C0, 1e-9);
+            }
+
+            BOOST_TEST_MESSAGE("-- Checking the eutectic limit");
+            BOOST_CHECK_CLOSE(solute.Cl(C0, 0), solute.Ceut().value(), 1e-9);
+
+            BOOST_TEST_MESSAGE("-- Checking the melting curve shift");
+            BOOST_CHECK_SMALL(solute.dTStar(C0, 0.5), 1e-12);
+            BOOST_CHECK_CLOSE(solute.dTStar(C0 - 0.01, 1), -0.01*m, 1e-9);
+            // Enrichment lowers the melting curve, more so at low liquid fraction
+            BOOST_CHECK_LT(solute.dTStar(C0 + 0.01, 1), 0);
+            BOOST_CHECK_LT
+            (
+                solute.dTStar(C0 + 0.01, 0.5),
+                solute.dTStar(C0 + 0.01, 1)
+            );
+        }
+    }
+
 BOOST_AUTO_TEST_SUITE_END();
 
 // ************************************************************************* //

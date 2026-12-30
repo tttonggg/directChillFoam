@@ -80,6 +80,8 @@ Usage
         q          | Model coefficient                   | no       | 0.001
         beta       | Thermal expansion coefficient [1/K] | yes      |
         g          | Accelerartion due to gravity        | no       |
+        liquidBuoyancy | Solutal buoyancy from the liquid concentration instead of the mixture concentration | no | false
+        relativeEnthalpy | Latent heat transport by the relative motion of the liquid and solid (requires Us) | no | false
     \endtable
 
 References
@@ -192,6 +194,12 @@ private:
 
         //- Thermal expansion coefficient [1/K]
         scalar beta_;
+
+        //- Evaluate the solutal buoyancy from the liquid concentration
+        Switch liquidBuoyancy_;
+
+        //- Include latent heat transport by relative phase motion
+        Switch relativeEnthalpy_;
 
         //- Phase fraction indicator field
         mutable volScalarField alpha1_;

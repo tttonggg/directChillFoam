@@ -82,6 +82,11 @@ class soluteModel
         //- Solute expansion coefficient
         dimensionedScalar beta_;
 
+        //- Liquidus slope [K per unit concentration] (optional, default = 0).
+        //  When non-zero, the melting curve follows the local concentration
+        //  and the liquid concentration is limited to Ceut.
+        dimensionedScalar m_;
+
         //- Liquid fraction field
         const volScalarField& alpha_;
 public:
@@ -200,6 +205,19 @@ public:
         {
             return beta_;
         }  
+
+        const dimensionedScalar& m() const
+        {
+            return m_;
+        }
+
+        //- Lever-rule liquid concentration for mixture concentration C
+        //  and liquid fraction alpha, limited to Ceut if m is set
+        scalar Cl(const scalar C, const scalar alpha) const;
+
+        //- Shift of the melting curve due to the departure of the local
+        //  mixture concentration C from C0, at liquid fraction alpha [K]
+        scalar dTStar(const scalar C, const scalar alpha) const;
 
         //- Correct the solute properties
         void correct(const dictionary& soluteDict);

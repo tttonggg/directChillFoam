@@ -22,7 +22,8 @@ solutes
         kp    0.171;
         C0    0.06;
         Ceut  0.332; // Al-Cu eutectic, 33.2 wt% Cu (mass fraction)
-        beta  -7.3e-3;
+        beta  -0.73;   // Per unit mass fraction (-7.3e-3 per wt%)
+        m     -339.0;  // Liquidus slope [K per unit mass fraction]: (913.13 - 933.47)/0.06
     }
 );
 
