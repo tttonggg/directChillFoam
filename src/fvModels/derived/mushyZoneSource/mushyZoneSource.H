@@ -80,6 +80,9 @@ Usage
         q          | Model coefficient                   | no       | 0.001
         beta       | Thermal expansion coefficient [1/K] | yes      |
         g          | Accelerartion due to gravity        | no       |
+        liquidBuoyancy | Solutal buoyancy from the liquid concentration instead of the mixture concentration | no | false
+        shrinkage  | Solidification shrinkage 1 - rho_liquid/rho_solid (requires rigidMush in transportProperties) | no | 0
+        relativeEnthalpy | Latent heat transport by the relative motion of the liquid and solid (requires Us) | no | false
     \endtable
 
 References
@@ -163,6 +166,16 @@ private:
         //- Casting velocity [m/s]
         volVectorField castingVelocity_;
 
+        //- Solidification shrinkage, 1 - rho_liquid/rho_solid
+        scalar shrinkage_;
+
+        //- Velocity of the coherent solid, weighted by the ratio of the
+        //  mixture density to the solid density:
+        //      castingVelocity*(1 - shrinkage*alpha1)
+        //  U is a mass flux divided by a constant density, so that the liquid
+        //  drawn in to feed the shrinkage is given by U - rigidVelocity.
+        mutable volVectorField rigidVelocity_;
+
         //- Reverse liquid fraction table
         autoPtr<Function1<scalar>> tStar_;
 
@@ -193,6 +206,12 @@ private:
         //- Thermal expansion coefficient [1/K]
         scalar beta_;
 
+        //- Evaluate the solutal buoyancy from the liquid concentration
+        Switch liquidBuoyancy_;
+
+        //- Include latent heat transport by relative phase motion
+        Switch relativeEnthalpy_;
+
         //- Phase fraction indicator field
         mutable volScalarField alpha1_;
 
@@ -207,6 +226,9 @@ private:
 
         //- Return the gravity vector
         vector g() const;
+
+        //- Update the velocity of the coherent solid
+        void updateRigidVelocity() const;
 
         //- Update the model
         void update(const volScalarField& Cp) const;

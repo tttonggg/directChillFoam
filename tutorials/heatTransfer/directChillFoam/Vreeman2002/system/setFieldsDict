@@ -122,7 +122,7 @@ regions
 
         fieldValues
         (
-            volScalarFieldValue T 920.10900
+            volScalarFieldValue T 899.222  // = new Al-6wt%Cu tStar(α=0.51019); was 920.109 (old Lebon2020 tStar)
             volScalarFieldValue melt1_alpha1 0.51019
         );
     }

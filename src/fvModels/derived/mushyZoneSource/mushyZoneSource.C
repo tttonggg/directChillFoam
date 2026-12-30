@@ -90,6 +90,20 @@ void Foam::fv::mushyZoneSource::readCoeffs()
     q_ = coeffs().lookupOrDefault("q", 0.001);
 
     beta_ = coeffs().lookup<scalar>("beta");
+
+    shrinkage_ = coeffs().lookupOrDefault<scalar>("shrinkage", 0);
+
+    if (shrinkage_ < 0 || shrinkage_ >= 1)
+    {
+        FatalIOErrorInFunction(coeffs())
+            << "shrinkage must be in the range [0, 1), but is " << shrinkage_
+            << exit(FatalIOError);
+    }
+
+    liquidBuoyancy_ =
+        coeffs().lookupOrDefault<Switch>("liquidBuoyancy", false);
+    relativeEnthalpy_ =
+        coeffs().lookupOrDefault<Switch>("relativeEnthalpy", false);
 }
 
 
@@ -158,6 +172,16 @@ Foam::vector Foam::fv::mushyZoneSource::g() const
 }
 
 
+void Foam::fv::mushyZoneSource::updateRigidVelocity() const
+{
+    forAll(rigidVelocity_, celli)
+    {
+        rigidVelocity_[celli] =
+            castingVelocity_[celli]*(1.0 - shrinkage_*alpha1_[celli]);
+    }
+}
+
+
 void Foam::fv::mushyZoneSource::update
 (
     const volScalarField& Cp
@@ -176,6 +200,22 @@ void Foam::fv::mushyZoneSource::update
 
     const labelList& cells = set_.cells();
 
+    // Solutes that shift the melting curve (non-zero liquidus slope)
+    DynamicList<const soluteModel*> solutes;
+    if (mesh().foundObject<multicomponentAlloy>("soluteProperties"))
+    {
+        const multicomponentAlloy& alloy =
+            mesh().lookupObject<multicomponentAlloy>("soluteProperties");
+
+        forAllConstIter(PtrDictionary<soluteModel>, alloy.solutes(), iter)
+        {
+            if (iter().m().value() != 0)
+            {
+                solutes.append(&iter());
+            }
+        }
+    }
+
     forAll(cells, i)
     {
         const label celli = cells[i];
@@ -185,12 +225,27 @@ void Foam::fv::mushyZoneSource::update
         
         scalar alpha1_star = alpha1_[celli];
         scalar Tstar = tStar_->value(max(0, min(alpha1_star, 1)));
+
+        if (solutes.size())
+        {
+            forAll(solutes, solutei)
+            {
+                const soluteModel& solute = *solutes[solutei];
+                Tstar += solute.dTStar(solute[celli], alpha1_star);
+            }
+
+            // Solidification is complete at the solidus/eutectic temperature
+            Tstar = max(Tstar, Tsol_);
+        }
+
         scalar alpha1New = alpha1_star + relax_*Cpc*(Tc - Tstar)/L_;
         
         alpha1_[celli] = max(0, min(alpha1New, 1));
     }
 
     alpha1_.correctBoundaryConditions();
+
+    updateRigidVelocity();
 }
 
 
@@ -224,6 +279,19 @@ Foam::fv::mushyZoneSource::mushyZoneSource
         mesh,
         dimensionedVector("castingVelocity", dimVelocity, coeffs().lookup<vector>("castingVelocity"))
     ),
+    shrinkage_(0),
+    rigidVelocity_
+    (
+        IOobject
+        (
+            "rigidVelocity",
+            mesh.time().timeName(),
+            mesh,
+            IOobject::NO_READ,
+            IOobject::NO_WRITE
+        ),
+        castingVelocity_
+    ),
     tStar_(),
     mode_(thermoMode::thermo),
     rhoRef_(NaN),
@@ -234,6 +302,8 @@ Foam::fv::mushyZoneSource::mushyZoneSource
     Cu_(NaN),
     q_(NaN),
     beta_(NaN),
+    liquidBuoyancy_(false),
+    relativeEnthalpy_(false),
     alpha1_
     (
         IOobject
@@ -250,6 +320,7 @@ Foam::fv::mushyZoneSource::mushyZoneSource
     )
 {
     readCoeffs();
+    updateRigidVelocity();
 }
 
 
@@ -333,7 +404,7 @@ void Foam::fv::mushyZoneSource::addSup
         if (alpha1c < g_env_)
         {
             const scalar S = -Cu_*sqr(1.0 - alpha1c)/(pow3(alpha1c) + q_);
-            const vector Sc = S*castingVelocity_[celli];
+            const vector Sc = S*rigidVelocity_[celli];
             Sp[celli] += Vc*S;
             Su[celli] += Vc*Sc;
         }
@@ -360,7 +431,11 @@ void Foam::fv::mushyZoneSource::addSup
 
             if (T[celli] > Tsol_)
             {
-                vector Sb = rhoRef_*g*solute.beta().value()*(C[celli] - solute.C0().value());
+                const scalar Cc =
+                    liquidBuoyancy_
+                  ? solute.Cl(C[celli], alpha1_[celli])
+                  : C[celli];
+                vector Sb = rhoRef_*g*solute.beta().value()*(Cc - solute.C0().value());
                 Su[celli] += Vc*Sb;
             }
         }

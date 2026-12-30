@@ -72,6 +72,24 @@ BOOST_FIXTURE_TEST_SUITE(CheckMushyZoneSourceFvModel, F);
         BOOST_REQUIRE_CLOSE_FRACTION(melt1.coeffs().lookup<scalar>("q"), 1e-6, 1e-7);
     }
 
+    BOOST_AUTO_TEST_CASE(CheckRigidVelocity)
+    {
+        #include "setRootCaseLists.H"
+        #include "createTime.H"
+        #include "createDynamicFvMesh.H"
+        #include "createFields.H"
+
+        BOOST_TEST_MESSAGE("-- Checking the density-weighted velocity of the coherent solid");
+        const volVectorField& Ur = mesh.lookupObject<volVectorField>("rigidVelocity");
+        const volScalarField& alpha1 = mesh.lookupObject<volScalarField>("melt1_alpha1");
+
+        BOOST_REQUIRE_GT(Ur.size(), 0);
+        forAll(Ur, i)
+        {
+            BOOST_REQUIRE_CLOSE(Ur[i].z(), -0.001*(1 - 0.05*alpha1[i]), 1e-9);
+        }
+    }
+
 BOOST_AUTO_TEST_SUITE_END();
 
 // ************************************************************************* //

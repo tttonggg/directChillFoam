@@ -218,8 +218,8 @@ Example usage:
 .. code-block:: C 
 
   g_env           [ 0 0 0 0 0 0 0 ] 0.7;         // Coherency fraction
-  rho1            [ 1 -3 0 0 0 0 0 ] 2378.65;    // Solid density
-  rho2            [ 1 -3 0 0 0 0 0 ] 2602.04;    // Liquid density
+  rho1            [ 1 -3 0 0 0 0 0 ] 2602.04;    // Solid density
+  rho2            [ 1 -3 0 0 0 0 0 ] 2378.65;    // Liquid density
   mu1             [ 1 -1 -1 0 0 0 0 ] 0.0010155; // Not required, but implementation requires a non-zero value
   mu2             [ 1 -1 -1 0 0 0 0 ] 0.0010155; // Dynamic viscosity (of liquid)
   DAS             [ 0 1 0 0 0 0 0 ] 0.000185;    // Dendrite arm spacing
@@ -245,7 +245,7 @@ Example usage:
           D_l   3e-9;     // Liquid mass diffusion coefficient
           kp    0.102068; // Partition coefficient
           C0    0.6;      // Initial solute concentration
-          Ceut  0.32;     // Eutectic concentration
+          Ceut  12.6;     // Eutectic concentration (Al-Si binary eutectic) [wt%]
           beta  -3.7e-4;  // Solute expansion coefficient
       }
       
@@ -254,7 +254,7 @@ Example usage:
           D_l   3e-9;
           kp    0.316119;
           C0    0.48;
-          Ceut  0.32;
+          Ceut  35.0;  // Eutectic concentration (Al-Mg binary eutectic) [wt%]
           beta  1.3e-4;
       }
   );

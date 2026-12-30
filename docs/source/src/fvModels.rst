@@ -20,6 +20,47 @@ In the directChillFoam/src/fvModels directory, run:
   
   $ wmake libso
 
+Optional segregation models
+===========================
+
+These options are off by default.
+
+.. table:: Options for thermosolutal convection and macrosegregation.
+  :widths: auto
+
+  +------------------+-----------------------------------+--------------------------------------------------------------+
+  | Switch           | Dictionary                        | Effect when enabled                                          |
+  +==================+===================================+==============================================================+
+  | liquidBuoyancy   | mushyZoneSourceCoeffs             | Solutal buoyancy uses the liquid concentration instead of    |
+  |                  |                                   | the mixture concentration                                    |
+  +------------------+-----------------------------------+--------------------------------------------------------------+
+  | relativeEnthalpy | mushyZoneSourceCoeffs             | Latent heat is also transported by the relative motion of    |
+  |                  |                                   | the liquid and the solid                                     |
+  +------------------+-----------------------------------+--------------------------------------------------------------+
+  | rigidMush        | constant/transportProperties      | The solid moves at the casting velocity below the coherency  |
+  |                  |                                   | liquid fraction g_env, instead of at the mixture velocity    |
+  +------------------+-----------------------------------+--------------------------------------------------------------+
+  | shrinkage        | mushyZoneSourceCoeffs             | Solidification shrinkage, 1 - rho_liquid/rho_solid. Requires |
+  |                  |                                   | rigidMush                                                    |
+  +------------------+-----------------------------------+--------------------------------------------------------------+
+
+Solidification shrinkage
+------------------------
+
+The solver uses a constant density :math:`{\rho_0}`, so that the flux :math:`{\phi}` represents the mass flux of the mixture. With a casting velocity :math:`{V_c}` and a shrinkage :math:`{\epsilon = 1 - \rho_l/\rho_s}`, the mass flux of the coherent solid and liquid moving together is :math:`{\rho_0 (1 - \epsilon \alpha) V_c}`. The liquid drawn into the mushy zone to feed the shrinkage is therefore the relative flux
+
+.. math::
+
+  \phi_{rel} = \rho_0 \left[U - \left(1 - \epsilon \alpha\right) V_c\right] \cdot S_f
+
+which drives the mushy zone drag, the solute transport and, with relativeEnthalpy, the latent heat transport. In a one-dimensional steady casting without diffusion, this gives the exact mixture concentration
+
+.. math::
+
+  \frac{C}{C_0} = \frac{1}{1 + \epsilon \alpha \left(C_l/C - 1\right)}
+
+The change of the mixture mass with time is neglected. The model is thus valid for steady casting, not for the start-up, in which the sump is still developing.
+
 C++ Classes
 ===========
 

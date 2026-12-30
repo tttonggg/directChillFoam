@@ -16,6 +16,21 @@
 
     Us = U + gl * (rho1 - rho2) * DAS*DAS * g / (18 * mu);
 
+    if (rigidMush)
+    {
+        // Registered by the mushyZoneSource fvModel
+        const volVectorField& rigidVelocity =
+            mesh.lookupObject<volVectorField>("rigidVelocity");
+
+        forAll(Us, i)
+        {
+            if (alpha[i] < g_env.value())
+            {
+                Us[i] = rigidVelocity[i];
+            }
+        }
+    }
+
     tmp<fvVectorMatrix> tUEqn
     (
         fvm::ddt(rho, U) + fvm::div(phi, U)

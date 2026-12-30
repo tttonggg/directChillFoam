@@ -26,6 +26,14 @@ dimensionedScalar rho2
 );
 
 
+// Move the solid at the casting velocity below coherency (optional).
+// When false, there is no relative motion of the phases below coherency.
+const Switch rigidMush
+(
+    transportProperties.lookupOrDefault<Switch>("rigidMush", false)
+);
+
+
 // Not required but makes implementation easier
 dimensionedScalar mu1
 (

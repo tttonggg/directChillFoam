@@ -244,7 +244,7 @@ Example usage:
           D_l   3e-9;     // Liquid mass diffusion coefficient
           kp    0.102068; // Partition coefficient
           C0    0.45;     // Initial solute concentration
-          Ceut  0.32;     // Eutectic concentration
+          Ceut  12.6;     // Eutectic concentration (Al-Si binary eutectic) [wt%]
           beta  -3.7e-4;  // Solute expansion coefficient
       }
       
@@ -253,7 +253,7 @@ Example usage:
           D_l   3e-9;
           kp    0.316119;
           C0    0.475;
-          Ceut  0.32;
+          Ceut  35.0;  // Eutectic concentration (Al-Mg binary eutectic) [wt%]
           beta  1.3e-4;
       }
   );

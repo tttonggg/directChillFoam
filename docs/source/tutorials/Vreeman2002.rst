@@ -212,11 +212,12 @@ Example usage:
 
 .. code-block:: C 
 
-  g_env [ 0  0  0 0 0 0 0 ] 0.7;     // Coherency fraction
-  rho1  [ 1 -3  0 0 0 0 0 ] 1750;    // Solid density
+  g_env [ 0  0  0 0 0 0 0 ] 0.85;    // Coherency fraction (calibrated)
+  rho1  [ 1 -3  0 0 0 0 0 ] 2573;    // Solid (grain) density, matches rhoRef in constant/fvModels
   rho2  [ 1 -3  0 0 0 0 0 ] 2490;    // Liquid density
   mu1   [ 1 -1 -1 0 0 0 0 ] 1.28e-3; // Not required, but implementation requires a non-zero value
   mu2   [ 1 -1 -1 0 0 0 0 ] 1.28e-3; // Dynamic viscosity (of liquid)
+  rigidMush yes;                     // Solid moves at the casting velocity below g_env
   DAS   [ 0  1  0 0 0 0 0 ] 1.85e-4; // Dendrite arm spacing
 
 Thermophysical properties
@@ -240,8 +241,9 @@ Example usage:
           D_l   5.66e-09; // Liquid mass diffusion coefficient
           kp    0.171;    // Partition coefficient
           C0    0.06;     // Initial solute concentration
-          Ceut  0.32;     // Eutectic concentration
-          beta  -7.3e-3;  // Solute expansion coefficient
+          Ceut  0.332;    // Eutectic concentration (Al-Cu eutectic, 33.2 wt% Cu as mass fraction)
+          beta  -0.73;    // Solute expansion coefficient (per unit mass fraction)
+          m     -339.0;   // Liquidus slope [K per unit mass fraction]
       }
   );
 
@@ -270,7 +272,7 @@ Example usage:
           Tliq            913.13;         // Liquidus temperature [K]
           Tsol            820.98;         // Solidus temperature [K]
           L               392000.0;       // Latent heat of fusion [J/kg]
-          g_env           0.7;            // Coherency fraction
+          g_env           0.85;           // Coherency fraction (calibrated)
           relax           0.2;            // Under-relaxation factor [0-1] - keep this value low if simulation is unstable
           castingVelocity (0 0 -0.001);   // Casting velocity [m/s]
           
@@ -286,9 +288,12 @@ Example usage:
           
           thermoMode      thermo;
           rhoRef          2573.;    // Reference (solid) density [kg/m^3]
-          beta            2.25e-5;  // Thermal expansion coefficient [1/K]
+          shrinkage       0.06;     // Solidification shrinkage, 1 - rho_liquid/rho_solid
+          beta            1.3e-4;   // Volumetric thermal expansion coefficient of the liquid [1/K]
+          liquidBuoyancy  yes;      // Solutal buoyancy from the liquid concentration
+          relativeEnthalpy yes;     // Latent heat transport by relative phase motion
           phi             phi;      // Name of flux field
-          Cu              1.0e+05;  // Mushy region momentum sink coefficient [1/s]
+          Cu              6.73e+06; // Mushy region momentum sink coefficient, 180*mu2/DAS^2 [kg/m^3/s]
           q               1.0e-06;  // Carman-Kozeny model coefficient
       }
   }
@@ -367,6 +372,10 @@ postProcessing directory using the ``Vreeman2002.plot_sump.plot_sump()`` functio
 
 Validation
 ----------
+
+.. note::
+
+  The coherency fraction g_env is a calibrated value: it was selected by comparing the predicted and measured temperatures for values between 0.7 and 0.9, and the predicted segregation is sensitive to it. The negative centreline segregation that is usual in DC casting is caused by the solidification shrinkage in this model: the centreline copper concentration, relative to nominal, is about +3% without shrinkage, 0% with a shrinkage of 0.032 (the value given by rho1 and rho2) and -3% with 0.06. The segregation profile has not been validated against measurements.
 
 The simulation can be verified by comparing the predicted temperatures at the
 billet centre line, mid-radius and surface with experimental measurements. Use

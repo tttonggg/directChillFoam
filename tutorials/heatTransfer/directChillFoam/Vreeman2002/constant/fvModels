@@ -26,7 +26,7 @@ melt1
         Tliq            913.13;
         Tsol            820.98;
         L               392000.0;
-        g_env           0.7;
+        g_env           0.85;     // Calibrated against the measured temperatures (0.7-0.9 tested)
         relax           0.2;
         castingVelocity (0 0 -0.001);
 
@@ -42,12 +42,14 @@ melt1
         thermoMode      thermo;
 
         rhoRef          2573.;
-        beta            2.25e-5;
+        shrinkage       0.06;     // 1 - rho_liquid/rho_solid, about 6% for Al-Cu (not from rho1 and rho2)
+        beta            1.3e-4;   // Volumetric expansion coefficient of the liquid
+        liquidBuoyancy  yes;
+        relativeEnthalpy yes;
 
         phi             phi;
 
-        // Cu              3.078608e+06; // Assuming K0 = 3.75e-11
-        Cu              1.0e+05;
+        Cu              6.73e+06; // Kozeny-Carman: 180*mu2/DAS^2
         q               1.0e-06;
     }
 }
