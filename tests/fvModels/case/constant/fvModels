@@ -29,6 +29,7 @@ melt1
         g_env           0.7;
         relax           0.2;
         castingVelocity (0 0 -0.001);
+        shrinkage       0.05;
 
         tStar
         {

@@ -91,6 +91,15 @@ void Foam::fv::mushyZoneSource::readCoeffs()
 
     beta_ = coeffs().lookup<scalar>("beta");
 
+    shrinkage_ = coeffs().lookupOrDefault<scalar>("shrinkage", 0);
+
+    if (shrinkage_ < 0 || shrinkage_ >= 1)
+    {
+        FatalIOErrorInFunction(coeffs())
+            << "shrinkage must be in the range [0, 1), but is " << shrinkage_
+            << exit(FatalIOError);
+    }
+
     liquidBuoyancy_ =
         coeffs().lookupOrDefault<Switch>("liquidBuoyancy", false);
     relativeEnthalpy_ =
@@ -163,6 +172,16 @@ Foam::vector Foam::fv::mushyZoneSource::g() const
 }
 
 
+void Foam::fv::mushyZoneSource::updateRigidVelocity() const
+{
+    forAll(rigidVelocity_, celli)
+    {
+        rigidVelocity_[celli] =
+            castingVelocity_[celli]*(1.0 - shrinkage_*alpha1_[celli]);
+    }
+}
+
+
 void Foam::fv::mushyZoneSource::update
 (
     const volScalarField& Cp
@@ -225,6 +244,8 @@ void Foam::fv::mushyZoneSource::update
     }
 
     alpha1_.correctBoundaryConditions();
+
+    updateRigidVelocity();
 }
 
 
@@ -258,6 +279,19 @@ Foam::fv::mushyZoneSource::mushyZoneSource
         mesh,
         dimensionedVector("castingVelocity", dimVelocity, coeffs().lookup<vector>("castingVelocity"))
     ),
+    shrinkage_(0),
+    rigidVelocity_
+    (
+        IOobject
+        (
+            "rigidVelocity",
+            mesh.time().timeName(),
+            mesh,
+            IOobject::NO_READ,
+            IOobject::NO_WRITE
+        ),
+        castingVelocity_
+    ),
     tStar_(),
     mode_(thermoMode::thermo),
     rhoRef_(NaN),
@@ -286,6 +320,7 @@ Foam::fv::mushyZoneSource::mushyZoneSource
     )
 {
     readCoeffs();
+    updateRigidVelocity();
 }
 
 
@@ -369,7 +404,7 @@ void Foam::fv::mushyZoneSource::addSup
         if (alpha1c < g_env_)
         {
             const scalar S = -Cu_*sqr(1.0 - alpha1c)/(pow3(alpha1c) + q_);
-            const vector Sc = S*castingVelocity_[celli];
+            const vector Sc = S*rigidVelocity_[celli];
             Sp[celli] += Vc*S;
             Su[celli] += Vc*Sc;
         }

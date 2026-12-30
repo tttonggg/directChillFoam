@@ -19,14 +19,14 @@
     if (rigidMush)
     {
         // Registered by the mushyZoneSource fvModel
-        const volVectorField& castingVelocity =
-            mesh.lookupObject<volVectorField>("castingVelocity_");
+        const volVectorField& rigidVelocity =
+            mesh.lookupObject<volVectorField>("rigidVelocity");
 
         forAll(Us, i)
         {
             if (alpha[i] < g_env.value())
             {
-                Us[i] = castingVelocity[i];
+                Us[i] = rigidVelocity[i];
             }
         }
     }

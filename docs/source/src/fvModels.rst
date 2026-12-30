@@ -23,9 +23,9 @@ In the directChillFoam/src/fvModels directory, run:
 Optional segregation models
 ===========================
 
-These switches are off by default.
+These options are off by default.
 
-.. table:: Optional switches for thermosolutal convection and macrosegregation.
+.. table:: Options for thermosolutal convection and macrosegregation.
   :widths: auto
 
   +------------------+-----------------------------------+--------------------------------------------------------------+
@@ -40,6 +40,26 @@ These switches are off by default.
   | rigidMush        | constant/transportProperties      | The solid moves at the casting velocity below the coherency  |
   |                  |                                   | liquid fraction g_env, instead of at the mixture velocity    |
   +------------------+-----------------------------------+--------------------------------------------------------------+
+  | shrinkage        | mushyZoneSourceCoeffs             | Solidification shrinkage, 1 - rho_liquid/rho_solid. Requires |
+  |                  |                                   | rigidMush                                                    |
+  +------------------+-----------------------------------+--------------------------------------------------------------+
+
+Solidification shrinkage
+------------------------
+
+The solver uses a constant density :math:`{\rho_0}`, so that the flux :math:`{\phi}` represents the mass flux of the mixture. With a casting velocity :math:`{V_c}` and a shrinkage :math:`{\epsilon = 1 - \rho_l/\rho_s}`, the mass flux of the coherent solid and liquid moving together is :math:`{\rho_0 (1 - \epsilon \alpha) V_c}`. The liquid drawn into the mushy zone to feed the shrinkage is therefore the relative flux
+
+.. math::
+
+  \phi_{rel} = \phi - \rho_0 \left(1 - \epsilon \alpha\right) V_c \cdot S_f
+
+which drives the mushy zone drag, the solute transport and, with relativeEnthalpy, the latent heat transport. In a one-dimensional steady casting without diffusion, this gives the exact mixture concentration
+
+.. math::
+
+  \frac{C}{C_0} = \frac{1}{1 + \epsilon \alpha \left(C_l/C - 1\right)}
+
+The change of the mixture mass with time is neglected. The model is thus valid for steady casting, not for the start-up, in which the sump is still developing.
 
 C++ Classes
 ===========

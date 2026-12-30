@@ -9,7 +9,7 @@ for (int Ecorr=0; Ecorr<nEnergyCorrectors; Ecorr++)
     mu = thermo.mu();
     
     alpha = melt1_alpha1;
-    alloy.solve(Us, fvModels, fvConstraints);
+    alloy.solve(Us, fvModels, fvConstraints, rigidMush);
 
     scalarField residualField
     (
