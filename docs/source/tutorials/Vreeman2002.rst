@@ -288,6 +288,7 @@ Example usage:
           
           thermoMode      thermo;
           rhoRef          2573.;    // Reference (solid) density [kg/m^3]
+          shrinkage       0.06;     // Solidification shrinkage, 1 - rho_liquid/rho_solid
           beta            1.3e-4;   // Volumetric thermal expansion coefficient of the liquid [1/K]
           liquidBuoyancy  yes;      // Solutal buoyancy from the liquid concentration
           relativeEnthalpy yes;     // Latent heat transport by relative phase motion
@@ -374,7 +375,7 @@ Validation
 
 .. note::
 
-  The coherency fraction g_env is a calibrated value: it was selected by comparing the predicted and measured temperatures for values between 0.7 and 0.9, and the predicted segregation is sensitive to it. Solidification shrinkage is not modelled, so the negative centreline segregation that is usual in DC casting is not reproduced: the model predicts a centreline copper concentration a few percent above nominal. The segregation profile has not been validated against measurements.
+  The coherency fraction g_env is a calibrated value: it was selected by comparing the predicted and measured temperatures for values between 0.7 and 0.9, and the predicted segregation is sensitive to it. The negative centreline segregation that is usual in DC casting is caused by the solidification shrinkage in this model: the centreline copper concentration, relative to nominal, is about +3% without shrinkage, 0% with a shrinkage of 0.032 (the value given by rho1 and rho2) and -3% with 0.06. The segregation profile has not been validated against measurements.
 
 The simulation can be verified by comparing the predicted temperatures at the
 billet centre line, mid-radius and surface with experimental measurements. Use

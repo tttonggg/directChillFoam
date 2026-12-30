@@ -42,6 +42,7 @@ melt1
         thermoMode      thermo;
 
         rhoRef          2573.;
+        shrinkage       0.06;     // 1 - rho_liquid/rho_solid, about 6% for Al-Cu (not from rho1 and rho2)
         beta            1.3e-4;   // Volumetric expansion coefficient of the liquid
         liquidBuoyancy  yes;
         relativeEnthalpy yes;
