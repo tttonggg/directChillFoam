@@ -51,7 +51,7 @@ The solver uses a constant density :math:`{\rho_0}`, so that the flux :math:`{\p
 
 .. math::
 
-  \phi_{rel} = \phi - \rho_0 \left(1 - \epsilon \alpha\right) V_c \cdot S_f
+  \phi_{rel} = \rho_0 \left[U - \left(1 - \epsilon \alpha\right) V_c\right] \cdot S_f
 
 which drives the mushy zone drag, the solute transport and, with relativeEnthalpy, the latent heat transport. In a one-dimensional steady casting without diffusion, this gives the exact mixture concentration
 

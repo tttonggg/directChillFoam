@@ -116,13 +116,9 @@ public:
         }
 
         //- Solve each solute equation
-        //  If fluxRelative is true, the flux of the liquid relative to the
-        //  solid is taken from the conservative face flux phi instead of
-        //  the interpolated cell velocity
         void solve(const volVectorField& Us_,
                    const fvModels& fvModels_,
-                   const fvConstraints& fvConstraints_,
-                   const bool fluxRelative = false);
+                   const fvConstraints& fvConstraints_);
 
         //- Read base transportProperties dictionary
         bool read();

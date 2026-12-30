@@ -75,8 +75,7 @@ Foam::multicomponentAlloy::multicomponentAlloy
 
 void Foam::multicomponentAlloy::solve(const volVectorField& Us_,
                                       const fvModels& fvModels_,
-                                      const fvConstraints& fvConstraints_,
-                                      const bool fluxRelative)
+                                      const fvConstraints& fvConstraints_ )
 {
     PtrList<entry> soluteData(lookup("solutes"));
     label solutei = 0;
@@ -85,11 +84,6 @@ void Foam::multicomponentAlloy::solve(const volVectorField& Us_,
     {       
         volScalarField& C = iter();
         surfaceScalarField phiRel = fvc::interpolate(rho_*(U_-Us_)) & mesh_.Sf();
-
-        if (fluxRelative)
-        {
-            phiRel = phi_ - (fvc::interpolate(rho_*Us_) & mesh_.Sf());
-        }
 
         iter().correct(soluteData[solutei++].dict());
 

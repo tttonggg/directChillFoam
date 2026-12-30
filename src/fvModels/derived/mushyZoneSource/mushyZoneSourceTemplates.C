@@ -65,12 +65,13 @@ void Foam::fv::mushyZoneSource::apply
     {
         // Latent heat carried by the relative motion of the phases:
         // div(rho*(h_l - h)*(U - Us)) with h_l - h = (1 - alpha1)*L
+        const volVectorField& U = mesh().lookupObject<volVectorField>(UName_);
         const volVectorField& Us = mesh().lookupObject<volVectorField>("Us");
 
         const surfaceScalarField phiRel
         (
             "phiRel",
-            phi - (fvc::interpolate(rho*Us) & mesh().Sf())
+            fvc::interpolate(rho*(U - Us)) & mesh().Sf()
         );
 
         eqn -= L*fvc::div(phiRel, scalar(1) - alpha1_);
