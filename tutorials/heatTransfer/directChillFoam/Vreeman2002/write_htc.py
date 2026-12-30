@@ -103,9 +103,13 @@ def weckmann_niessen(T, q_water=90.0, D=0.255, T_water=372.8):
     flow_rate = q_water * 0.001 / 60.0
     Gamma = flow_rate / (pi * D)
     T_sat = 373.15
-    h = (A + B * (T + T_water)) * power(Gamma, 1.0 / 3) + C * power(T - T_sat, 3) / (
-        T - T_water
-    )
+    # Forced convection
+    h = (A + B * (T + T_water)) * power(Gamma, 1.0 / 3)
+    # Nucleate boiling only contributes above the saturation temperature.
+    # Below it the cubic term is non-physical: it inflates h, and changes sign
+    # (h < 0) between T_water and T_sat for sub-cooled water.
+    if T > T_sat:
+        h += C * power(T - T_sat, 3) / (T - T_water)
     return h
 
 

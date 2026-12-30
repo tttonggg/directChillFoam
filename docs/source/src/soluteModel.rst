@@ -5,7 +5,7 @@ Solute model
 .. contents:: Contents:
   :backlinks: none
 
-The implementation of the solute model as an OpenFOAM class. The liquid concentration field is updated by the correct() function using either the Scheil model or an interpolation table.
+The implementation of the solute model as an OpenFOAM class. The liquid concentration field is updated by the correct() function using either the lever rule with a constant partition coefficient (complete mixing in both phases; not the Scheil model), or an interpolation table.
 
 Installation
 ============
